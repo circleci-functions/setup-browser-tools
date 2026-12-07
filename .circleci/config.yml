@@ -33,7 +33,7 @@ executors:
       - image: rockylinux:9
   macos:
     macos:
-      xcode: 16.2.0
+      xcode: "16.4.0"
 
 commands:
   acceptance:
