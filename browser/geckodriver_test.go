@@ -113,6 +113,7 @@ func TestInstallGeckodriverSkipsWhenAlreadyAtTheTag(t *testing.T) {
 	for _, c := range *calls {
 		assert.Assert(t, c.name != "rm", "an up-to-date geckodriver was removed: %+v", *calls)
 	}
+	assert.Equal(t, i.Result().GeckodriverPath, "/usr/local/bin/geckodriver")
 }
 
 func TestInstallGeckodriverRejectsUnresolvableVersion(t *testing.T) {

@@ -195,6 +195,7 @@ func (i *Installer) InstallEdgeDriver(ctx context.Context, opts EdgeDriverOption
 	}
 	i.logf("installed Edge WebDriver %s", installed)
 	RecordVersion(i.Out, "Edge WebDriver", installed)
+	i.result.EdgeDriverPath = absPath(driver)
 	return i.putOnPath(opts.InstallDir, "msedgedriver")
 }
 

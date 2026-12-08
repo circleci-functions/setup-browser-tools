@@ -31,6 +31,8 @@ type Installer struct {
 	// default one in settleChromeDrivers.
 	exported map[string]string
 
+	result Result
+
 	// componentsOverride replaces the aggregate's component list. Tests set it to
 	// exercise the unsupported-platform policy without installing anything.
 	componentsOverride func(BrowserToolsOptions) []component
@@ -62,6 +64,10 @@ func NewInstaller(client *sdk.Client, out io.Writer) (*Installer, error) {
 		Out:       out,
 	}, nil
 }
+
+// Result reports what this run installed or started, for the caller to publish
+// as step outputs.
+func (i *Installer) Result() Result { return i.result }
 
 func (i *Installer) logf(format string, args ...any) {
 	fmt.Fprintf(i.Out, cacheKeyPrefix+": "+format+"\n", args...)

@@ -239,3 +239,35 @@ func TestDisplayAnswers(t *testing.T) {
 	}()
 	assert.Assert(t, displayAnswers(dir, ":6"), "a listening socket")
 }
+
+func TestStartXvfbRecordsTheDisplay(t *testing.T) {
+	tests := []struct {
+		name string
+		x    *fakeX
+		opts XvfbOptions
+		want string
+	}{
+		{name: "a display that is already up", x: &fakeX{up: true}, want: ":99"},
+		{name: "a display it started", x: &fakeX{}, opts: XvfbOptions{Display: ":7"}, want: ":7"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			i, _, _ := xvfbInstaller(t, tc.x, installerOpts{distro: DistroDebian})
+			i.Runner.Priv = rootPrivilege()
+			withBashEnv(t)
+
+			assert.NilError(t, i.StartXvfb(context.Background(), tc.opts))
+
+			assert.Equal(t, i.Result().Display, tc.want)
+		})
+	}
+}
+
+func TestStartXvfbRecordsNoDisplayOnMacOS(t *testing.T) {
+	i, _, _ := xvfbInstaller(t, &fakeX{}, installerOpts{distro: DistroMacOS, arch: ArchARM64})
+
+	assert.NilError(t, i.StartXvfb(context.Background(), XvfbOptions{}))
+
+	assert.Equal(t, i.Result().Display, "")
+}
