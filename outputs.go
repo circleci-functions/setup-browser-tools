@@ -17,6 +17,7 @@ import (
 var outputs = []functionyaml.Output{
 	{Name: "chrome-path", Type: "string", Description: "Absolute path of the Chrome, Chromium or Chrome for Testing binary this step installed or found, as exported to CHROME_BIN"},
 	{Name: "firefox-path", Type: "string", Description: "Absolute path of the Firefox binary this step installed or found, as exported to FIREFOX_BIN"},
+	{Name: "edge-path", Type: "string", Description: "Absolute path of the Microsoft Edge binary this step installed or found"},
 	{Name: "chromedriver-path", Type: "string", Description: "Absolute path of the ChromeDriver binary this step installed, or found already installed in the install directory"},
 	{Name: "geckodriver-path", Type: "string", Description: "Absolute path of the geckodriver binary this step installed, or found already installed in the install directory"},
 	{Name: "edge-driver-path", Type: "string", Description: "Absolute path of the Edge WebDriver binary this step installed"},
@@ -30,6 +31,7 @@ func setOutputs(ctx context.Context, client *sdk.Client, result browser.Result) 
 	values := []struct{ name, value string }{
 		{"chrome-path", result.ChromePath},
 		{"firefox-path", result.FirefoxPath},
+		{"edge-path", result.EdgePath},
 		{"chromedriver-path", result.ChromeDriverPath},
 		{"geckodriver-path", result.GeckodriverPath},
 		{"edge-driver-path", result.EdgeDriverPath},

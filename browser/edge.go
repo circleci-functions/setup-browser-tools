@@ -38,12 +38,13 @@ func (i *Installer) InstallEdge(ctx context.Context, opts EdgeOptions) error {
 		return err
 	}
 
-	installed, found := i.installedEdgeVersion(ctx)
+	path, installed, found := i.installedEdge(ctx)
 	if !found {
 		return fmt.Errorf("no working Microsoft Edge after installing %s", version)
 	}
 	i.logf("installed Microsoft Edge %s", installed)
 	RecordVersion(i.Out, "Microsoft Edge", installed)
+	i.result.EdgePath = path
 	return nil
 }
 
@@ -135,14 +136,22 @@ func edgePackageSpec(version string) string {
 }
 
 func (i *Installer) installedEdgeVersion(ctx context.Context) (string, bool) {
+	_, version, found := i.installedEdge(ctx)
+	return version, found
+}
+
+// installedEdge finds a working Edge and returns its absolute path and version.
+// A binary on PATH is preferred, and on macOS the cask's bundle is the fallback.
+func (i *Installer) installedEdge(ctx context.Context) (path, version string, found bool) {
 	candidates := []string{"microsoft-edge", "microsoft-edge-stable"}
 	for _, bin := range candidates {
-		if !i.Host.has(bin) {
+		resolved, err := i.Host.lookPath(bin)
+		if err != nil {
 			continue
 		}
 		if banner, err := i.Runner.Output(ctx, bin, "--version"); err == nil {
 			if v := ParseBrowserVersion(banner); v != "" {
-				return v, true
+				return absPath(resolved), v, true
 			}
 		}
 	}
@@ -150,11 +159,11 @@ func (i *Installer) installedEdgeVersion(ctx context.Context) (string, bool) {
 	if i.Platform.IsMacOS() {
 		if banner, err := i.Runner.Output(ctx, edgeMacBinary, "--version"); err == nil {
 			if v := ParseBrowserVersion(banner); v != "" {
-				return v, true
+				return edgeMacBinary, v, true
 			}
 		}
 	}
-	return "", false
+	return "", "", false
 }
 
 type EdgeDriverOptions struct {

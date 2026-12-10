@@ -230,6 +230,7 @@ Each step also sets outputs, so a step that doesn't run in bash, or another func
 |---|---|---|---|
 | `chrome-path` | string | `install-chrome`, `install-chrome-for-testing`, `install-browser-tools` | The browser's absolute path, the value exported as `CHROME_BIN` (see [Browser paths](#browser-paths)) |
 | `firefox-path` | string | `install-firefox`, `install-browser-tools` | The Firefox binary's absolute path, the value exported as `FIREFOX_BIN` |
+| `edge-path` | string | `install-edge`, `install-browser-tools` with `--edge` | The Microsoft Edge binary's absolute path |
 | `chromedriver-path` | string | `install-chromedriver`, `install-chrome-for-testing`, `install-browser-tools` | The ChromeDriver in `--install-dir`. Not set on Alpine, where the package manager chooses the location |
 | `geckodriver-path` | string | `install-geckodriver`, `install-browser-tools` | The geckodriver in `--install-dir` |
 | `edge-driver-path` | string | `install-edge-driver`, `install-browser-tools` | The Edge WebDriver in `--install-dir` |

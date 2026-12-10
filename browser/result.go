@@ -5,6 +5,7 @@ package browser
 type Result struct {
 	ChromePath       string
 	FirefoxPath      string
+	EdgePath         string
 	ChromeDriverPath string
 	GeckodriverPath  string
 	EdgeDriverPath   string

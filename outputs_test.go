@@ -33,6 +33,7 @@ func TestSetOutputs(t *testing.T) {
 			result: browser.Result{
 				ChromePath:       "/usr/bin/google-chrome-stable",
 				FirefoxPath:      "/usr/local/bin/firefox",
+				EdgePath:         "/usr/bin/microsoft-edge",
 				ChromeDriverPath: "/usr/local/bin/chromedriver",
 				GeckodriverPath:  "/usr/local/bin/geckodriver",
 				EdgeDriverPath:   "/usr/local/bin/msedgedriver",
@@ -41,6 +42,7 @@ func TestSetOutputs(t *testing.T) {
 			want: map[string]any{
 				"chrome-path":       "/usr/bin/google-chrome-stable",
 				"firefox-path":      "/usr/local/bin/firefox",
+				"edge-path":         "/usr/bin/microsoft-edge",
 				"chromedriver-path": "/usr/local/bin/chromedriver",
 				"geckodriver-path":  "/usr/local/bin/geckodriver",
 				"edge-driver-path":  "/usr/local/bin/msedgedriver",
@@ -115,7 +117,7 @@ func TestEveryOutputIsSet(t *testing.T) {
 	srv := sdktest.NewServer(t)
 	all := browser.Result{
 		ChromePath: "a", FirefoxPath: "b", ChromeDriverPath: "c",
-		GeckodriverPath: "d", EdgeDriverPath: "e", Display: "f",
+		GeckodriverPath: "d", EdgeDriverPath: "e", EdgePath: "g", Display: "f",
 	}
 
 	assert.NilError(t, setOutputs(context.Background(), srv.Client(), all))
