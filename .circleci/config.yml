@@ -30,7 +30,7 @@ executors:
       - image: alpine:3.21
   rhel:
     docker:
-      - image: rockylinux:9
+      - image: rockylinux:10
   macos:
     macos:
       xcode: "16.4.0"
