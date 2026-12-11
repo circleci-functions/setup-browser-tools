@@ -2,6 +2,8 @@ package browser
 
 import (
 	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -65,6 +67,34 @@ func TestInstallEdgeMacOSNeedsBrew(t *testing.T) {
 	err := i.installEdgeMacOS(context.Background())
 	assert.Assert(t, err != nil)
 	assert.Assert(t, strings.Contains(err.Error(), "brew is required"))
+}
+
+func TestInstallEdgeMacOSUpdatesHomebrewFirst(t *testing.T) {
+	tests := []struct {
+		name      string
+		updateErr error
+	}{
+		{name: "update succeeds"},
+		{name: "update fails", updateErr: errors.New("network down")},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			i, _ := testInstaller(t, installerOpts{distro: DistroMacOS, arch: ArchARM64, onPath: []string{"brew"}})
+			var calls []string
+			i.Runner.Executor = func(_ context.Context, name string, args, _ []string, _ io.Writer) (string, error) {
+				call := strings.Join(append([]string{name}, args...), " ")
+				calls = append(calls, call)
+				if call == "brew update" {
+					return "", tc.updateErr
+				}
+				return "", nil
+			}
+
+			assert.NilError(t, i.installEdgeMacOS(context.Background()))
+			assert.DeepEqual(t, calls, []string{"brew update", "brew install --cask microsoft-edge"})
+		})
+	}
 }
 
 func TestInstallEdgeDebianNeverEmitsABareSudo(t *testing.T) {
