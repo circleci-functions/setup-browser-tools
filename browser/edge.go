@@ -63,7 +63,9 @@ func (i *Installer) edgeSupported(component string) error {
 }
 
 // installEdgeMacOS runs brew as the job user, never under sudo: Homebrew
-// refuses to run as root.
+// refuses to run as root. Homebrew is left to update first, because the cask
+// names a versioned download that Microsoft removes once a newer Edge ships,
+// so an image's out-of-date cask fails with a 404.
 func (i *Installer) installEdgeMacOS(ctx context.Context) error {
 	if !i.Host.has("brew") {
 		return fmt.Errorf("brew is required to install Edge on macOS but is not installed")
@@ -71,7 +73,6 @@ func (i *Installer) installEdgeMacOS(ctx context.Context) error {
 	_, err := i.Runner.Run(ctx, Command{
 		Name:         "brew",
 		Args:         []string{"install", "--cask", "microsoft-edge"},
-		Env:          []string{"HOMEBREW_NO_AUTO_UPDATE=1"},
 		Unprivileged: true,
 	})
 	return err
