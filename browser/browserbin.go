@@ -24,11 +24,17 @@ const firefoxMacBinary = "/Applications/Firefox.app/Contents/MacOS/firefox"
 // exportBrowserBin logs where browser is and exports path to later steps as
 // name, so a test runner need not go looking for the browser itself.
 //
+// The path is also recorded in the Result, whatever the environment holds, since
+// the step output says where this run's browser is. The first install to record
+// one keeps it, as with the export.
+//
 // A value the user has already set is left alone, as is one an earlier install
 // in this run exported. Like RecordVersion this is a convenience, so a failure
 // to export warns rather than failing an install that has already succeeded.
 func (i *Installer) exportBrowserBin(browser, name, path string) {
 	i.logf("%s is at %s", browser, path)
+
+	i.result.recordBrowserPath(name, path)
 
 	if current := os.Getenv(name); current != "" {
 		i.logf("%s is already set to %s; leaving it as it is", name, current)

@@ -115,3 +115,25 @@ func TestExportBrowserBinFirstClaimInARunWins(t *testing.T) {
 	assert.Assert(t, strings.Contains(log.String(), "CHROME_BIN already names Chrome for Testing; leaving it as it is"),
 		"log was %q", log.String())
 }
+
+func TestExportBrowserBinRecordsThePathWhenTheVariableIsAlreadySet(t *testing.T) {
+	i, _ := testInstaller(t, installerOpts{distro: DistroDebian})
+	t.Setenv(chromeBinEnv, "/opt/mine/chrome")
+
+	i.exportBrowserBin("Chrome", chromeBinEnv, "/usr/bin/google-chrome-stable")
+
+	assert.Equal(t, bashEnv(t), "")
+	assert.Equal(t, i.Result().ChromePath, "/usr/bin/google-chrome-stable")
+}
+
+func TestExportBrowserBinRecordsTheFirstPathOfARun(t *testing.T) {
+	i, _ := testInstaller(t, installerOpts{distro: DistroDebian})
+	t.Setenv(chromeBinEnv, "/opt/mine/chrome")
+
+	i.exportBrowserBin("Chrome for Testing", chromeBinEnv, "/usr/local/bin/chrome")
+	i.exportBrowserBin("Chrome", chromeBinEnv, "/usr/bin/google-chrome-stable")
+	i.exportBrowserBin("Firefox", firefoxBinEnv, "/usr/local/bin/firefox")
+
+	assert.Equal(t, i.Result().ChromePath, "/usr/local/bin/chrome")
+	assert.Equal(t, i.Result().FirefoxPath, "/usr/local/bin/firefox")
+}

@@ -203,6 +203,7 @@ func (i *Installer) exportDisplay(display, format string, args ...any) error {
 	if err := bashenv.ExportEnvVars(map[string]string{"DISPLAY": display}); err != nil {
 		return fmt.Errorf("exporting DISPLAY: %w", err)
 	}
+	i.result.Display = display
 	i.logf(format+"; exported DISPLAY=%s to later steps", append(args, display)...)
 	return nil
 }

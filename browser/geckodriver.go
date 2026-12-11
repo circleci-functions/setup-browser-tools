@@ -31,6 +31,7 @@ func (i *Installer) InstallGeckodriver(ctx context.Context, opts GeckodriverOpti
 	if installed, found := i.installedDriverVersion(ctx, driver); found {
 		if installed == wanted {
 			i.logf("geckodriver %s is already installed in %s", installed, opts.InstallDir)
+			i.result.GeckodriverPath = absPath(driver)
 			return i.putOnPath(opts.InstallDir, "geckodriver")
 		}
 		i.logf("geckodriver %s is installed in %s; replacing it with %s", installed, opts.InstallDir, wanted)
@@ -55,6 +56,7 @@ func (i *Installer) InstallGeckodriver(ctx context.Context, opts GeckodriverOpti
 	}
 	i.logf("installed geckodriver %s", installed)
 	RecordVersion(i.Out, "geckodriver", installed)
+	i.result.GeckodriverPath = absPath(driver)
 	return i.putOnPath(opts.InstallDir, "geckodriver")
 }
 

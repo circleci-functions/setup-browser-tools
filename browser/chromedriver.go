@@ -65,6 +65,7 @@ func (i *Installer) InstallChromeDriver(ctx context.Context, opts ChromeDriverOp
 	if installed, found := i.installedDriverVersion(ctx, driver); found {
 		if installed == driverVersion {
 			i.logf("ChromeDriver %s is already installed in %s", installed, opts.InstallDir)
+			i.result.ChromeDriverPath = absPath(driver)
 			return i.putOnPath(opts.InstallDir, "chromedriver")
 		}
 		i.logf("ChromeDriver %s is installed in %s; replacing it with %s", installed, opts.InstallDir, driverVersion)
@@ -84,6 +85,7 @@ func (i *Installer) InstallChromeDriver(ctx context.Context, opts ChromeDriverOp
 	}
 	i.logf("installed ChromeDriver %s", installed)
 	RecordVersion(i.Out, "ChromeDriver", installed)
+	i.result.ChromeDriverPath = absPath(driver)
 	return i.putOnPath(opts.InstallDir, "chromedriver")
 }
 

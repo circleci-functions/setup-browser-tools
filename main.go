@@ -65,7 +65,7 @@ func (c *installBrowserToolsCmd) Run(ctx context.Context, client *sdk.Client, ex
 	if err != nil {
 		return err
 	}
-	return installer.InstallBrowserTools(ctx, browser.BrowserToolsOptions{
+	err = installer.InstallBrowserTools(ctx, browser.BrowserToolsOptions{
 		Chrome:                 c.Chrome,
 		ChromeDriver:           c.Chromedriver,
 		Firefox:                c.Firefox,
@@ -91,6 +91,10 @@ func (c *installBrowserToolsCmd) Run(ctx context.Context, client *sdk.Client, ex
 
 		Explicit: explicit,
 	})
+	if err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installChromeCmd struct {
@@ -106,13 +110,16 @@ func (c *installChromeCmd) Run(ctx context.Context, client *sdk.Client) error {
 	if err != nil {
 		return err
 	}
-	return installer.InstallChrome(ctx, browser.ChromeOptions{
+	if err := installer.InstallChrome(ctx, browser.ChromeOptions{
 		Version:         c.Version,
 		Channel:         c.Channel,
 		ReplaceExisting: c.ReplaceExisting,
 		UseCache:        c.UseCache,
 		CacheKey:        c.CacheKey,
-	})
+	}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installChromedriverCmd struct {
@@ -124,7 +131,10 @@ func (c *installChromedriverCmd) Run(ctx context.Context, client *sdk.Client) er
 	if err != nil {
 		return err
 	}
-	return installer.InstallChromeDriver(ctx, browser.ChromeDriverOptions{InstallDir: c.InstallDir})
+	if err := installer.InstallChromeDriver(ctx, browser.ChromeDriverOptions{InstallDir: c.InstallDir}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installGeckodriverCmd struct {
@@ -137,10 +147,13 @@ func (c *installGeckodriverCmd) Run(ctx context.Context, client *sdk.Client) err
 	if err != nil {
 		return err
 	}
-	return installer.InstallGeckodriver(ctx, browser.GeckodriverOptions{
+	if err := installer.InstallGeckodriver(ctx, browser.GeckodriverOptions{
 		Version:    c.Version,
 		InstallDir: c.InstallDir,
-	})
+	}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installFirefoxCmd struct {
@@ -155,12 +168,15 @@ func (c *installFirefoxCmd) Run(ctx context.Context, client *sdk.Client) error {
 	if err != nil {
 		return err
 	}
-	return installer.InstallFirefox(ctx, browser.FirefoxOptions{
+	if err := installer.InstallFirefox(ctx, browser.FirefoxOptions{
 		Version:    c.Version,
 		InstallDir: c.InstallDir,
 		UseCache:   c.UseCache,
 		CacheKey:   c.CacheKey,
-	})
+	}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installChromeForTestingCmd struct {
@@ -174,11 +190,14 @@ func (c *installChromeForTestingCmd) Run(ctx context.Context, client *sdk.Client
 	if err != nil {
 		return err
 	}
-	return installer.InstallChromeForTesting(ctx, browser.ChromeForTestingOptions{
+	if err := installer.InstallChromeForTesting(ctx, browser.ChromeForTestingOptions{
 		Version:      c.Version,
 		InstallDir:   c.InstallDir,
 		ChromeDriver: c.Chromedriver,
-	})
+	}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installEdgeCmd struct {
@@ -190,7 +209,10 @@ func (c *installEdgeCmd) Run(ctx context.Context, client *sdk.Client) error {
 	if err != nil {
 		return err
 	}
-	return installer.InstallEdge(ctx, browser.EdgeOptions{Version: c.Version})
+	if err := installer.InstallEdge(ctx, browser.EdgeOptions{Version: c.Version}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type installEdgeDriverCmd struct {
@@ -202,7 +224,10 @@ func (c *installEdgeDriverCmd) Run(ctx context.Context, client *sdk.Client) erro
 	if err != nil {
 		return err
 	}
-	return installer.InstallEdgeDriver(ctx, browser.EdgeDriverOptions{InstallDir: c.InstallDir})
+	if err := installer.InstallEdgeDriver(ctx, browser.EdgeDriverOptions{InstallDir: c.InstallDir}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 type startXvfbCmd struct {
@@ -215,7 +240,10 @@ func (c *startXvfbCmd) Run(ctx context.Context, client *sdk.Client) error {
 	if err != nil {
 		return err
 	}
-	return installer.StartXvfb(ctx, browser.XvfbOptions{Display: c.Display, Screen: c.Screen})
+	if err := installer.StartXvfb(ctx, browser.XvfbOptions{Display: c.Display, Screen: c.Screen}); err != nil {
+		return err
+	}
+	return setOutputs(ctx, client, installer.Result())
 }
 
 func main() {
@@ -228,7 +256,7 @@ func run(ctx context.Context, client *sdk.Client) error {
 		kong.Name("setup-browser-tools"),
 		kong.Description("Install browsers and browser-testing tools. Use this function instead of the circleci/browser-tools orb.\n\nExample:\n  circleci run github.com/circleci-functions/setup-browser-tools@<version> -- install-chrome --version latest"),
 		kong.UsageOnError(),
-		functionyaml.Embed(),
+		functionyaml.Embed(outputs...),
 	)
 	kCtx.BindTo(ctx, (*context.Context)(nil))
 	kCtx.Bind(client)

@@ -257,5 +257,6 @@ func (i *Installer) installChromeForTestingDriver(ctx context.Context, version, 
 	}
 	i.logf("installed Chrome for Testing chromedriver %s", installed)
 	RecordVersion(i.Out, "Chrome for Testing chromedriver", installed)
+	i.result.ChromeDriverPath = absPath(driver)
 	return i.putOnPath(installDir, "chromedriver")
 }

@@ -358,3 +358,66 @@ func TestInstallEdgeDriverAcceptsTheMajorFallback(t *testing.T) {
 		})
 	}
 }
+
+func TestInstalledEdgePath(t *testing.T) {
+	tests := []struct {
+		name     string
+		distro   Distro
+		onPath   []string
+		want     string
+		wantFind bool
+	}{
+		{
+			name:     "microsoft-edge-stable on PATH",
+			distro:   DistroDebian,
+			onPath:   []string{"/usr/bin/microsoft-edge-stable"},
+			want:     "/usr/bin/microsoft-edge-stable",
+			wantFind: true,
+		},
+		{
+			name:     "macOS falls back to the app bundle",
+			distro:   DistroMacOS,
+			want:     edgeMacBinary,
+			wantFind: true,
+		},
+		{
+			name:   "nothing installed",
+			distro: DistroDebian,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			i, _ := testInstaller(t, installerOpts{
+				distro:  tc.distro,
+				onPath:  tc.onPath,
+				stdouts: map[string]string{"--version": "Microsoft Edge 147.0.3065.51 \n"},
+			})
+
+			path, _, found := i.installedEdge(context.Background())
+			assert.Equal(t, found, tc.wantFind)
+			assert.Equal(t, path, tc.want)
+		})
+	}
+}
+
+func TestInstallEdgeRecordsThePath(t *testing.T) {
+	i, _ := testInstaller(t, installerOpts{
+		distro:  DistroMacOS,
+		arch:    ArchARM64,
+		onPath:  []string{"brew"},
+		stdouts: map[string]string{"--version": "Microsoft Edge 147.0.3065.51 \n"},
+	})
+
+	assert.NilError(t, i.InstallEdge(context.Background(), EdgeOptions{Version: Latest}))
+
+	assert.Equal(t, i.Result().EdgePath, edgeMacBinary)
+}
+
+func TestInstallEdgeLeavesThePathUnsetOnFailure(t *testing.T) {
+	i, _ := testInstaller(t, installerOpts{distro: DistroMacOS, arch: ArchARM64})
+
+	assert.Assert(t, i.InstallEdge(context.Background(), EdgeOptions{Version: Latest}) != nil)
+
+	assert.Equal(t, i.Result().EdgePath, "")
+}

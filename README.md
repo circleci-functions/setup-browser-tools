@@ -38,7 +38,7 @@ negatable flag such as `--no-firefox` is written as `firefox: false`.
 - **Caches** the Firefox installer, and the Chrome package on Debian/Ubuntu and RHEL, via the CircleCI job cache, for when downloads are unreliable
 - **Records what it installed** in `$HOME/.browser-versions`, one line per browser
 - **Starts a virtual display** (Xvfb) for headed browser tests on Linux, and exports `DISPLAY` to later steps
-- **Tells later steps where the browser is**, as `CHROME_BIN` and `FIREFOX_BIN`
+- **Tells later steps where the browser is**, as `CHROME_BIN` and `FIREFOX_BIN`, and as step outputs
 - Reads a version from an environment variable, so `--version "$CHROME_VERSION"` works
 
 ## Subcommands
@@ -221,6 +221,29 @@ A variable already set to a non-empty value in the step's environment is never o
 Outside a CircleCI job, where `$BASH_ENV` is unset, nothing is exported. A failure to write `$BASH_ENV` is logged and does not fail the step, since the browser is installed either way.
 
 Karma's Chrome and Firefox launchers read these variables. Other tools need pointing at them: Puppeteer, for one, uses its own bundled Chrome unless told otherwise, so run it as `PUPPETEER_EXECUTABLE_PATH="$CHROME_BIN" npm test` to test against the installed Chrome. Nothing tool-specific like that is set for you.
+
+## Outputs
+
+Each step also sets outputs, so a step that doesn't run in bash, or another function's flag, can use them. Give the step an `id` and read an output as `${{ steps.<id>.outputs.<name> }}`. A command sets only the outputs for what it installed or started.
+
+| Output | Type | Set by | Holds |
+|---|---|---|---|
+| `chrome-path` | string | `install-chrome`, `install-chrome-for-testing`, `install-browser-tools` | The browser's absolute path, the value exported as `CHROME_BIN` (see [Browser paths](#browser-paths)) |
+| `firefox-path` | string | `install-firefox`, `install-browser-tools` | The Firefox binary's absolute path, the value exported as `FIREFOX_BIN` |
+| `edge-path` | string | `install-edge`, `install-browser-tools` with `--edge` | The Microsoft Edge binary's absolute path |
+| `chromedriver-path` | string | `install-chromedriver`, `install-chrome-for-testing`, `install-browser-tools` | The ChromeDriver in `--install-dir`. Not set on Alpine, where the package manager chooses the location |
+| `geckodriver-path` | string | `install-geckodriver`, `install-browser-tools` | The geckodriver in `--install-dir` |
+| `edge-driver-path` | string | `install-edge-driver`, `install-browser-tools` | The Edge WebDriver in `--install-dir` |
+| `display` | string | `start-xvfb`, `install-browser-tools` with `--xvfb` | The X display Xvfb is running on, such as `:99`. Not set on macOS |
+
+A browser path is set even when `CHROME_BIN` or `FIREFOX_BIN` was already set in the step's environment and so not exported: the output says where the browser this step installed is.
+
+```yaml
+steps:
+  - browser-tools/install-chrome:
+      id: chrome
+  - run: echo "Chrome is at ${{ steps.chrome.outputs.chrome-path }}"
+```
 
 ## Setting a timeout
 

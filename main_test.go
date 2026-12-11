@@ -17,7 +17,7 @@ func parse(t *testing.T, args ...string) *kong.Context {
 	parser, err := kong.New(&flags,
 		kong.Name("setup-browser-tools"),
 		kong.Exit(func(int) { t.Fatalf("kong exited while parsing %v", args) }),
-		functionyaml.Embed(),
+		functionyaml.Embed(outputs...),
 	)
 	assert.NilError(t, err)
 
@@ -101,7 +101,7 @@ func TestDescribeAdvertisesNegatableDefaults(t *testing.T) {
 	// The plain-bool choice only holds up if the published descriptor still
 	// reports default true for the four negatable booleans.
 	var flags cli
-	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed())
+	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed(outputs...))
 	assert.NilError(t, err)
 
 	d := functionyaml.FromKong(parser.Model)
@@ -133,7 +133,7 @@ func TestDescribeAdvertisesNegatableDefaults(t *testing.T) {
 
 func TestDescribeCoversEverySubcommand(t *testing.T) {
 	var flags cli
-	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed())
+	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed(outputs...))
 	assert.NilError(t, err)
 
 	d := functionyaml.FromKong(parser.Model)
@@ -152,7 +152,7 @@ func TestNoSubcommandCarriesATimeoutFlag(t *testing.T) {
 	// timeout configures the run step's no_output_timeout, not the install, so it
 	// is deliberately absent everywhere.
 	var flags cli
-	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed())
+	parser, err := kong.New(&flags, kong.Name("setup-browser-tools"), functionyaml.Embed(outputs...))
 	assert.NilError(t, err)
 
 	d := functionyaml.FromKong(parser.Model)
